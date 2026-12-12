@@ -434,10 +434,38 @@
 
   const WHATSAPP_NUMBER = "16465464980"; // digits only, no + or spaces
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
+  // True only once every REPLACE_ME placeholder above has been swapped for a
+  // real Firebase project value (see SETUP-members-page.md, section 6).
+  const CONFIG_READY = Object.values(firebaseConfig).every(
+    v => typeof v === "string" && !v.includes("REPLACE_ME")
+  );
+
+  let app, auth, db, provider, firebaseInitError = null;
+  try {
+    if (!CONFIG_READY) {
+      throw new Error("Firebase config not set — replace the REPLACE_ME placeholders in members.html.");
+    }
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    provider = new GoogleAuthProvider();
+  } catch (err) {
+    firebaseInitError = err;
+  }
+
+  function showSetupNeeded(err){
+    document.getElementById("loading-view").innerHTML = `
+      <div class="center-card">
+        <p class="eyebrow">Setup needed</p>
+        <h1>Firebase isn't connected yet.</h1>
+        <p class="lede">This page needs a real Firebase project before sign-in will work.
+        See <strong>SETUP-members-page.md</strong>, section 6 — paste your real
+        <code>firebaseConfig</code> into <code>members.html</code> in place of the
+        <code>REPLACE_ME</code> values, then reload this page.</p>
+      </div>`;
+    showView("loading");
+    console.error("BondStretch members page: Firebase isn't configured.", err);
+  }
 
   // Section order + labels. A section only renders if it has videos.
   const SECTIONS = [
@@ -789,11 +817,24 @@
   });
 
   // ---------------- Auth state ----------------
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      showView("signedout");
-      return;
-    }
+  if (firebaseInitError) {
+    showSetupNeeded(firebaseInitError);
+  } else {
+    // Safety net: if auth's local persistence check hangs for any reason
+    // (blocked storage, an unexpected SDK error that doesn't throw), don't
+    // leave the visitor staring at a spinner forever.
+    const stuckTimer = setTimeout(() => {
+      if (document.getElementById("loading-view").classList.contains("active")) {
+        showSetupNeeded(new Error("Timed out waiting for Firebase Auth to respond."));
+      }
+    }, 8000);
+
+    onAuthStateChanged(auth, async (user) => {
+      clearTimeout(stuckTimer);
+      if (!user) {
+        showView("signedout");
+        return;
+      }
     showView("loading");
     currentEmail = (user.email || "").toLowerCase();
 
@@ -819,7 +860,8 @@
       console.error(err);
       showView("pending");
     }
-  });
+    });
+  }
 </script>
 </body>
 </html>

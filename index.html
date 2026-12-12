@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BondStretch</title>
+<style>
+  /* ---------- Fonts ---------- */
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  /* ---------- Tokens: light (default) ---------- */
+  :root{
+    --ink:        #271821;
+    --ink-soft:   #6b5560;
+    --paper:      #f6efeb;
+    --paper-raised:#fffaf7;
+    --card-border: rgba(39,24,33,0.10);
+    --line:       rgba(39,24,33,0.14);
+    --wine:       #7c2a41;
+    --wine-deep:  #591d2e;
+    --wine-ink:   #ffffff;
+    --clay:       #b96b4f;
+    --clay-soft:  #e9d3c7;
+    --pending:    #9a6b3c;
+    --pending-bg: rgba(185,107,79,0.10);
+    --shadow:     0 20px 44px -28px rgba(39,24,33,0.45);
+
+    --fs-eyebrow: 0.72rem;
+    --fs-small:   0.9rem;
+    --fs-body:    1.06rem;
+    --fs-h3:      1.3rem;
+    --fs-h2:      clamp(2.1rem, 1.4rem + 2.6vw, 3.1rem);
+    --fs-display: clamp(2.9rem, 1.6rem + 5.4vw, 5.6rem);
+
+    --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+    --body:    'Manrope', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:        #f3e8e5;
+      --ink-soft:   #cbb3ba;
+      --paper:      #1a1116;
+      --paper-raised:#241922;
+      --card-border: rgba(243,232,229,0.12);
+      --line:       rgba(243,232,229,0.14);
+      --wine:       #d98da2;
+      --wine-deep:  #f1b6c4;
+      --wine-ink:   #241119;
+      --clay:       #dc9a7d;
+      --clay-soft:  #3a281f;
+      --pending:    #e0b183;
+      --pending-bg: rgba(220,177,131,0.12);
+      --shadow:     0 20px 44px -24px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:        #f3e8e5;
+    --ink-soft:   #cbb3ba;
+    --paper:      #1a1116;
+    --paper-raised:#241922;
+    --card-border: rgba(243,232,229,0.12);
+    --line:       rgba(243,232,229,0.14);
+    --wine:       #d98da2;
+    --wine-deep:  #f1b6c4;
+    --wine-ink:   #241119;
+    --clay:       #dc9a7d;
+    --clay-soft:  #3a281f;
+    --pending:    #e0b183;
+    --pending-bg: rgba(220,177,131,0.12);
+    --shadow:     0 20px 44px -24px rgba(0,0,0,0.6);
+  }
+
+  /* ---------- Reset-ish ---------- */
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img{ max-width:100%; display:block; }
+  a{ color: inherit; }
+  h1,h2,h3{ font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; }
+  p{ margin:0; }
+  ul{ margin:0; padding:0; list-style:none; }
+  section{ scroll-margin-top: 88px; }
+  ::selection{ background: var(--wine); color: var(--wine-ink); }
+  a:focus-visible, button:focus-visible{
+    outline: 2px solid var(--wine);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.5em;
+    font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--wine);
+  }
+  .eyebrow::before{
+    content:""; width: 20px; height: 1px; background: var(--wine); display:inline-block;
+  }
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 28px; max-width:1120px; margin:0 auto; gap: 18px;
+  }
+  .wordmark{
+    font-family: var(--display); font-style: italic; font-weight: 700;
+    font-size: 1.35rem; letter-spacing: .01em; text-decoration:none; color: var(--ink);
+    white-space: nowrap;
+  }
+  nav.links{ display:flex; align-items:center; gap: 30px; }
+  nav.links a{
+    text-decoration:none; font-size: .92rem; font-weight: 600; color: var(--ink-soft);
+    position: relative; padding: 4px 0;
+  }
+  nav.links a:hover{ color: var(--ink); }
+  nav.links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:1px;
+    background: var(--wine); transform: scaleX(0); transform-origin: left;
+    transition: transform .25s ease;
+  }
+  nav.links a:hover::after{ transform: scaleX(1); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+    font-family: var(--body); font-weight: 700; font-size: .92rem;
+    padding: 12px 22px; border-radius: 999px; text-decoration:none;
+    border: 1px solid transparent; cursor:pointer; white-space:nowrap;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{ background: var(--wine); color: var(--wine-ink); box-shadow: var(--shadow); }
+  .btn-primary:hover{ background: var(--wine-deep); }
+  .btn-ghost{ background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover{ background: var(--wine); color: var(--wine-ink); border-color: var(--wine); box-shadow: var(--shadow); }
+
+  .nav-cta{ display:inline-flex; }
+
+  /* mobile toggle */
+  .menu-btn{
+    display:inline-flex; background:none; border:1px solid var(--line); border-radius: 10px;
+    padding: 9px 11px; cursor:pointer;
+  }
+  .menu-btn svg{ width:18px; height:18px; stroke: var(--ink); }
+  @media (min-width: 720px){ .menu-btn{ display:none; } }
+  nav.links{ }
+  @media (max-width: 719px){
+    nav.links{
+      position:absolute; top: 100%; left:0; right:0;
+      background: var(--paper); border-bottom:1px solid var(--line);
+      flex-direction:column; align-items:flex-start; gap:0; padding: 6px 28px 18px;
+      display:none;
+    }
+    nav.links[data-open="true"]{ display:flex; }
+    nav.links a{ padding: 12px 0; width:100%; border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; overflow:hidden; padding: 76px 0 96px; }
+  .hero-grid{
+    display:grid; grid-template-columns: 1fr; gap: 46px; align-items:center;
+  }
+  @media (min-width: 900px){ .hero-grid{ grid-template-columns: 1.05fr .95fr; gap: 40px; } }
+  .hero h1{ font-size: var(--fs-display); line-height: .98; margin-top: 14px; }
+  .hero h1 em{ font-style: italic; color: var(--wine); }
+  .hero .lede{
+    margin-top: 22px; max-width: 46ch; font-size: 1.14rem; color: var(--ink-soft);
+  }
+  .hero .cta-row{ display:flex; flex-wrap:wrap; gap: 14px; margin-top: 34px; }
+  .hero .meta-row{
+    display:flex; flex-wrap:wrap; gap: 22px; margin-top: 40px;
+    font-size: var(--fs-small); color: var(--ink-soft);
+  }
+  .hero .meta-row li{ display:flex; align-items:center; gap:.6em; }
+  .hero .meta-row li::before{
+    content:""; width:6px; height:6px; border-radius:50%; background: var(--clay);
+  }
+
+  .ribbon-wrap{ position:relative; aspect-ratio: 1/1; max-width: 460px; margin: 0 auto; }
+  .ribbon-wrap svg{ width:100%; height:100%; }
+  .ribbon-path{
+    fill:none; stroke-linecap: round; stroke-width: 2.4;
+    stroke-dasharray: 1400; stroke-dashoffset: 1400;
+    animation: draw 2.2s cubic-bezier(.4,.1,.2,1) forwards;
+  }
+  .ribbon-path.p2{ animation-delay: .15s; }
+  .ribbon-path.p3{ animation-delay: .3s; }
+  .ribbon-dot{ animation: floaty 7s ease-in-out infinite; transform-origin: center; }
+  @keyframes draw{ to{ stroke-dashoffset: 0; } }
+  @keyframes floaty{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-14px);} }
+  @media (prefers-reduced-motion: reduce){
+    .ribbon-path{ animation: none; stroke-dashoffset: 0; }
+    .ribbon-dot{ animation: none; }
+    html{ scroll-behavior: auto; }
+  }
+
+  /* ---------- Section divider (motif) ---------- */
+  .divider{ display:flex; justify-content:center; padding: 6px 0 0; }
+  .divider svg{ width: 120px; height: 20px; opacity: .8; }
+
+  /* ---------- Reveal ---------- */
+  .reveal{ opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; }
+    .plan{ transition: box-shadow .22s ease, border-color .22s ease; }
+    .plan:hover{ transform: none; }
+  }
+
+  /* ---------- Generic section ---------- */
+  .section{ padding: 88px 0; }
+  .section-head{ max-width: 62ch; }
+  .section-head h2{ margin-top: 12px; }
+  .section-head .lede{ margin-top: 16px; color: var(--ink-soft); font-size: 1.05rem; max-width: 58ch; }
+
+  /* ---------- About ---------- */
+  #about .about-grid{
+    display:grid; grid-template-columns: 1fr; gap: 44px; margin-top: 48px;
+  }
+  @media (min-width: 860px){ #about .about-grid{ grid-template-columns: .9fr 1.1fr; } }
+  .pull{
+    font-family: var(--body); font-style: normal; font-weight: 600;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); line-height: 1.5;
+    color: var(--ink); border-left: 3px solid var(--wine); padding-left: 24px;
+    letter-spacing: -0.01em;
+  }
+  .about-body p + p{ margin-top: 16px; }
+  .about-body{ color: var(--ink-soft); }
+  .tags{ display:flex; flex-wrap:wrap; gap: 10px; margin-top: 28px; }
+  .tag{
+    font-size: var(--fs-small); font-weight: 700; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--card-border); color: var(--ink-soft);
+  }
+
+  /* ---------- Services ---------- */
+  .cards3{
+    display:grid; grid-template-columns: 1fr; gap: 22px; margin-top: 48px;
+  }
+  @media (min-width: 720px){ .cards3{ grid-template-columns: repeat(3,1fr); } }
+  .card{
+    background: var(--paper-raised); border: 1px solid var(--card-border);
+    border-radius: 18px; padding: 30px 26px; box-shadow: var(--shadow);
+  }
+  .card .icon{ width: 40px; height:40px; stroke: var(--wine); fill:none; stroke-width: 1.6; }
+  .card h3{ margin-top: 20px; font-size: var(--fs-h3); }
+  .card p{ margin-top: 12px; color: var(--ink-soft); font-size: .98rem; }
+  .card .fmt{ margin-top: 18px; display:flex; flex-wrap:wrap; gap: 8px; }
+  .card .fmt span{
+    font-size: .78rem; font-weight: 700; letter-spacing:.03em; color: var(--clay);
+    background: var(--clay-soft); padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* ---------- Programs / pricing ---------- */
+  .pending-flag{
+    display:inline-flex; align-items:center; gap:.5em; font-size: .78rem; font-weight: 700;
+    color: var(--pending); background: var(--pending-bg); border: 1px dashed var(--pending);
+    padding: 6px 12px; border-radius: 999px; margin-top: 18px;
+  }
+  .price-table{
+    margin-top: 46px; background: var(--paper-raised); border: 1px solid var(--card-border);
+    border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .price-table-head{ padding: 28px 28px 6px; }
+  .price-table-head h3{ font-size: var(--fs-h3); }
+  .price-table-head p{ margin-top: 8px; color: var(--ink-soft); font-size: .95rem; max-width: 52ch; }
+  .price-table-scroll{ overflow-x: auto; padding: 10px 8px 26px; }
+  table.prices{ width: 100%; border-collapse: collapse; min-width: 480px; }
+  table.prices th, table.prices td{ padding: 15px 20px; text-align: left; font-size: .98rem; }
+  table.prices thead th{
+    font-size: var(--fs-eyebrow); text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-soft); font-weight: 700; border-bottom: 1px solid var(--line);
+  }
+  table.prices .col-tag{
+    display: block; margin-top: 4px; font-size: .68rem; letter-spacing: .04em;
+    text-transform: none; color: var(--clay); font-weight: 700;
+  }
+  table.prices thead th:not(:first-child), table.prices td:not(:first-child){
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  table.prices tbody th{ font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); }
+  table.prices tbody td{ font-weight: 700; color: var(--wine); border-bottom: 1px solid var(--line); }
+  table.prices tbody tr:last-child th, table.prices tbody tr:last-child td{ border-bottom: none; }
+
+  .plans{
+    display:grid; grid-template-columns: 1fr; gap: 22px; margin-top: 28px; max-width: 980px; margin-inline: auto;
+  }
+  @media (min-width: 640px){ .plans{ grid-template-columns: repeat(2,1fr); } }
+  @media (min-width: 920px){ .plans{ grid-template-columns: repeat(3,1fr); } }
+  .plan{
+    background: var(--paper-raised); border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 30px 26px; display:flex; flex-direction:column;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .plan:hover{
+    transform: translateY(-6px); border-color: var(--wine);
+    box-shadow: 0 28px 52px -26px rgba(39,24,33,.55);
+  }
+  .plan.featured{ border-color: var(--wine); box-shadow: var(--shadow); }
+  .plan.featured:hover{ box-shadow: 0 28px 56px -24px rgba(39,24,33,.6); }
+  .plan:hover .btn-ghost{ background: var(--wine); color: var(--wine-ink); border-color: var(--wine); box-shadow: var(--shadow); }
+  .plan .plan-label{ font-size: var(--fs-eyebrow); font-weight:700; letter-spacing:.1em; text-transform:uppercase; color: var(--ink-soft); }
+  .plan h3{ margin-top: 8px; font-size: 1.55rem; }
+  .plan .price{
+    margin-top: 18px; font-family: var(--display); font-weight: 700; font-size: 2rem; color: var(--wine);
+    display:flex; align-items:baseline; gap: 8px; font-variant-numeric: tabular-nums;
+  }
+  .plan .price small{ font-family: var(--body); font-size: .8rem; font-weight:700; color: var(--ink-soft); }
+  .plan ul{ margin-top: 22px; display:flex; flex-direction:column; gap: 10px; flex:1; }
+  .plan li{ font-size: .95rem; color: var(--ink-soft); display:flex; gap: 10px; }
+  .plan li::before{ content:"—"; color: var(--clay); flex-shrink:0; }
+  .plan .btn{ margin-top: 24px; align-self:flex-start; }
+  .price-note{ margin-top: 28px; color: var(--ink-soft); font-size: .95rem; }
+  .price-note a{ color: var(--wine); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- Contact ---------- */
+  #contact{ position:relative; }
+  .contact-panel{
+    margin-top: 46px; background: var(--paper-raised); border:1px solid var(--card-border);
+    border-radius: 24px; padding: 46px 36px; box-shadow: var(--shadow);
+    display:grid; grid-template-columns: 1fr; gap: 34px;
+  }
+  @media (min-width: 820px){ .contact-panel{ grid-template-columns: 1.1fr .9fr; align-items:center; } }
+  .contact-panel .pull{ padding-left: 0; border:none; }
+  .contact-methods{ display:flex; flex-direction:column; gap: 14px; }
+  .contact-methods a.btn{ justify-content:flex-start; width: 100%; }
+  .social-row{ display:flex; gap: 12px; margin-top: 6px; }
+  .social-row a{
+    width: 44px; height:44px; border-radius: 50%; border: 1px solid var(--card-border);
+    display:flex; align-items:center; justify-content:center; text-decoration:none;
+  }
+  .social-row svg{ width:18px; height:18px; stroke: var(--ink); fill:none; stroke-width:1.6; }
+  .social-row a:hover{ border-color: var(--wine); }
+  .social-row a:hover svg{ stroke: var(--wine); }
+
+  /* ---------- Footer ---------- */
+  footer{ border-top: 1px solid var(--line); padding: 30px 0; }
+  .footer-inner{
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap: 12px;
+    font-size: .84rem; color: var(--ink-soft);
+  }
+  .footer-inner .draft-note{ color: var(--pending); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="#top">BondStretch</a>
+    <nav class="links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#programs">Programs</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="https://wa.me/16465464980?text=%5BBook%20a%20Class%5D%20Hi%20Iryna!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">Book a Class</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Private &amp; Group Sessions · NYC + Online</p>
+        <h1>Where healthy<br>becomes <em>reality.</em></h1>
+        <p class="lede">Stretching, functional training, and dance with Iryna — in the studio, online, or with a self-guided program that travels with you, wherever life gets busy.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://wa.me/16465464980?text=%5BBook%20a%20Class%5D%20Hi%20Iryna!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">Book a Class</a>
+          <a class="btn btn-ghost" href="#programs">See Programs &amp; Pricing</a>
+        </div>
+        <ul class="meta-row">
+          <li>Beginner → advanced</li>
+          <li>In-studio &amp; online</li>
+          <li>1:1 or group energy</li>
+        </ul>
+      </div>
+      <div class="ribbon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 400 400" fill="none">
+          <defs>
+            <linearGradient id="rg1" x1="20" y1="60" x2="380" y2="340" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="var(--wine)"/>
+              <stop offset="1" stop-color="var(--clay)"/>
+            </linearGradient>
+          </defs>
+          <path class="ribbon-path p1" d="M40,300 C110,340 150,220 130,150 C112,90 190,50 250,90 C320,135 300,230 230,260" stroke="url(#rg1)"/>
+          <path class="ribbon-path p2" d="M70,120 C130,80 210,90 240,150 C266,204 220,260 160,250" stroke="var(--clay)" opacity="0.55"/>
+          <path class="ribbon-path p3" d="M330,90 C360,150 340,210 290,230" stroke="var(--wine)" opacity="0.4"/>
+          <circle class="ribbon-dot" cx="292" cy="232" r="6" fill="var(--wine)"/>
+          <circle class="ribbon-dot" cx="128" cy="151" r="5" fill="var(--clay)" style="animation-delay:-2s"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" aria-hidden="true">
+    <svg viewBox="0 0 120 20"><path d="M2,10 C30,-4 40,24 60,10 C80,-4 90,24 118,10" fill="none" stroke="var(--clay)" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </div>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Meet Iryna</p>
+        <h2>Get to know me.</h2>
+      </div>
+      <div class="about-grid">
+        <p class="pull reveal">"For me, training is more than exercise — it's a lifestyle. It's about being healthy, feeling good, and moving with freedom and confidence."</p>
+        <div class="about-body reveal">
+          <p>Iryna is a certified stretching coach and dance teacher with a deep passion for movement, physical wellness, and guiding people toward feeling stronger, more flexible, and more aligned in their daily lives.</p>
+          <p>Her approach blends technique, body awareness, and progressive methods — so every student, beginner or advanced, sees real results. Whether it's learning your first split, building strength, or finding stage presence, helping people reach their goals is what drives her.</p>
+          <div class="tags">
+            <span class="tag">Certified Stretching Coach</span>
+            <span class="tag">Dance Instructor</span>
+            <span class="tag">NYC + Online</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" aria-hidden="true">
+    <svg viewBox="0 0 120 20"><path d="M2,10 C30,-4 40,24 60,10 C80,-4 90,24 118,10" fill="none" stroke="var(--clay)" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </div>
+
+  <!-- ================= SERVICES ================= -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What I Offer</p>
+        <h2>Three ways to move.</h2>
+        <p class="lede">Every service is built for all levels — group classes for shared energy and steady habits, private sessions when your goals are more specific.</p>
+      </div>
+      <div class="cards3">
+        <article class="card reveal">
+          <svg class="icon" viewBox="0 0 40 40"><path d="M8,30 C14,30 14,20 20,20 C26,20 26,10 32,10" stroke-linecap="round"/><circle cx="8" cy="30" r="2.2" fill="var(--wine)" stroke="none"/><circle cx="32" cy="10" r="2.2" fill="var(--clay)" stroke="none"/></svg>
+          <h3>Stretching</h3>
+          <p>Improve flexibility, mobility, and circulation. Ease muscle tension, support better posture, and recover faster after every workout.</p>
+          <div class="fmt"><span>Private</span><span>Group</span><span>Online</span></div>
+        </article>
+        <article class="card reveal">
+          <svg class="icon" viewBox="0 0 40 40"><rect x="7" y="17" width="6" height="6" rx="1"/><rect x="27" y="17" width="6" height="6" rx="1"/><line x1="13" y1="20" x2="27" y2="20"/></svg>
+          <h3>Functional Training</h3>
+          <p>Natural, whole-body movement for real strength, balance, and injury prevention. Build a powerful core and better posture at any fitness level.</p>
+          <div class="fmt"><span>Private</span><span>Group</span></div>
+        </article>
+        <article class="card reveal">
+          <svg class="icon" viewBox="0 0 40 40"><path d="M20,6 C24,6 24,12 20,14 C14,17 14,25 20,26 C26,27 26,33 20,34" stroke-linecap="round"/></svg>
+          <h3>Dance</h3>
+          <p>Where movement meets confidence. Choreography, musicality, and technique — in heels or sneakers — for elegance, expression, and a great workout.</p>
+          <div class="fmt"><span>Private</span><span>Group</span><span>Heels / Sneakers</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" aria-hidden="true">
+    <svg viewBox="0 0 120 20"><path d="M2,10 C30,-4 40,24 60,10 C80,-4 90,24 118,10" fill="none" stroke="var(--clay)" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </div>
+
+  <!-- ================= PROGRAMS / PRICING ================= -->
+  <section class="section" id="programs">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Programs &amp; Pricing</p>
+        <h2>Train your way.</h2>
+        <p class="lede">Live-coached stretching classes in the studio or online, plus a self-guided program for whenever the studio isn't an option.</p>
+      </div>
+
+      <div class="price-table reveal">
+        <div class="price-table-head">
+          <h3>Stretching Classes</h3>
+          <p>Live, coached sessions with Iryna — real-time correction and feedback, whether you're in the room or on a screen.</p>
+        </div>
+        <div class="price-table-scroll">
+          <table class="prices">
+            <thead>
+              <tr>
+                <th scope="col">Format</th>
+                <th scope="col">In-Person</th>
+                <th scope="col">Online <span class="col-tag">train anywhere</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Single Session</th>
+                <td>From $135</td>
+                <td>$65</td>
+              </tr>
+              <tr>
+                <th scope="row">4 Classes / Month</th>
+                <td>$500</td>
+                <td>$240</td>
+              </tr>
+              <tr>
+                <th scope="row">8 Classes / Month</th>
+                <td>$920</td>
+                <td>$440</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan reveal">
+          <span class="plan-label">Self-Guided · Full Body Stretching</span>
+          <h3>1-Month Access</h3>
+          <p class="price">$49</p>
+          <ul>
+            <li>Full Body Stretching program, at your own pace</li>
+            <li>No studio, no travel — train anywhere, anytime</li>
+            <li>A structured first reset for stiffness and mobility</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://wa.me/16465464980?text=%5B1-Month%20Access%5D%20Hi%20Iryna!%20I%27d%20like%20to%20get%20started%20with%20the%201-Month%20Access%20program." target="_blank" rel="noopener">Get Started</a>
+        </div>
+        <div class="plan featured reveal">
+          <span class="plan-label">Best Value · Self-Guided</span>
+          <h3>3-Month Access</h3>
+          <p class="price">$130</p>
+          <ul>
+            <li>Full Body Stretching program, at your own pace</li>
+            <li>No studio, no travel — train anywhere, anytime</li>
+            <li>Built for lasting flexibility, not a quick fix</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://wa.me/16465464980?text=%5B3-Month%20Access%5D%20Hi%20Iryna!%20I%27d%20like%20to%20get%20started%20with%20the%203-Month%20Access%20program." target="_blank" rel="noopener">Get Started</a>
+        </div>
+        <div class="plan reveal">
+          <span class="plan-label">Self-Guided · Full Body Stretching</span>
+          <h3>6-Month Access</h3>
+          <p class="price">TBD</p>
+          <ul>
+            <li>Full Body Stretching program, at your own pace</li>
+            <li>No studio, no travel — train anywhere, anytime</li>
+            <li>Includes 1-, 3- and 6-month progress check-ins with Iryna</li>
+          </ul>
+          <span class="pending-flag" style="margin-top:14px; align-self:flex-start;">⏳ Add real price for 6-Month Access</span>
+          <a class="btn btn-ghost" href="https://wa.me/16465464980?text=%5B6-Month%20Access%5D%20Hi%20Iryna!%20I%27d%20like%20to%20get%20started%20with%20the%206-Month%20Access%20program." target="_blank" rel="noopener" style="margin-top:14px;">Get Started</a>
+        </div>
+      </div>
+
+      <p class="price-note reveal">Functional training and dance are offered as private and group sessions — <a href="#contact">reach out</a> for current rates.</p>
+    </div>
+  </section>
+
+  <div class="divider" aria-hidden="true">
+    <svg viewBox="0 0 120 20"><path d="M2,10 C30,-4 40,24 60,10 C80,-4 90,24 118,10" fill="none" stroke="var(--clay)" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </div>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact-panel reveal">
+        <div>
+          <p class="eyebrow">Let's Connect</p>
+          <p class="pull" style="margin-top:14px;">"If you'd like to start your journey, feel free to reach out — I'd love to hear about your goals and support you along the way."</p>
+        </div>
+        <div>
+          <div class="contact-methods">
+            <a class="btn btn-primary" href="https://wa.me/16465464980?text=%5BGeneral%20Inquiry%5D%20Hi%20Iryna!%20I%27d%20like%20to%20know%20more%20about%20your%20classes." target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-3.6-6.7"/><path d="M20.5 3.5 12 12"/></svg>
+              Message on WhatsApp
+            </a>
+            <div class="social-row">
+              <a href="#" aria-label="Instagram">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              </a>
+              <a href="#" aria-label="TikTok">
+                <svg viewBox="0 0 24 24"><path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46"/><path d="M14 4c.5 3 2.5 5 5 5.2"/></svg>
+              </a>
+            </div>
+            <span class="pending-flag">⏳ Add real Instagram &amp; TikTok handles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>BondStretch © <span id="year"></span></span>
+    <a href="members.html" style="color:var(--ink-soft); text-decoration:none;">Members Login</a>
+    <span class="draft-note">Draft preview — WhatsApp &amp; social links pending</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', function(){
+    var open = navLinks.getAttribute('data-open') === 'true';
+    navLinks.setAttribute('data-open', String(!open));
+    menuBtn.setAttribute('aria-expanded', String(!open));
+  });
+  navLinks.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ navLinks.setAttribute('data-open','false'); });
+  });
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+</script>
+</body>
+</html>

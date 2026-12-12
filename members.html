@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BondStretch — Members</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --ink:        #271821;
+    --ink-soft:   #6b5560;
+    --paper:      #f6efeb;
+    --paper-raised:#fffaf7;
+    --card-border: rgba(39,24,33,0.10);
+    --line:       rgba(39,24,33,0.14);
+    --wine:       #7c2a41;
+    --wine-deep:  #591d2e;
+    --wine-ink:   #ffffff;
+    --clay:       #b96b4f;
+    --clay-soft:  #e9d3c7;
+    --pending:    #9a6b3c;
+    --pending-bg: rgba(185,107,79,0.10);
+    --good:       #3f7a4f;
+    --good-bg:    rgba(63,122,79,0.12);
+    --shadow:     0 20px 44px -28px rgba(39,24,33,0.45);
+    --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+    --body:    'Manrope', 'Segoe UI', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#f3e8e5; --ink-soft:#cbb3ba; --paper:#1a1116; --paper-raised:#241922;
+      --card-border: rgba(243,232,229,0.12); --line: rgba(243,232,229,0.14);
+      --wine:#d98da2; --wine-deep:#f1b6c4; --wine-ink:#241119;
+      --clay:#dc9a7d; --clay-soft:#3a281f;
+      --pending:#e0b183; --pending-bg: rgba(220,177,131,0.12);
+      --good:#8fd6a0; --good-bg: rgba(143,214,160,0.14);
+      --shadow: 0 20px 44px -24px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#f3e8e5; --ink-soft:#cbb3ba; --paper:#1a1116; --paper-raised:#241922;
+    --card-border: rgba(243,232,229,0.12); --line: rgba(243,232,229,0.14);
+    --wine:#d98da2; --wine-deep:#f1b6c4; --wine-ink:#241119;
+    --clay:#dc9a7d; --clay-soft:#3a281f;
+    --pending:#e0b183; --pending-bg: rgba(220,177,131,0.12);
+    --good:#8fd6a0; --good-bg: rgba(143,214,160,0.14);
+    --shadow: 0 20px 44px -24px rgba(0,0,0,0.6);
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    margin:0; background: var(--paper); color: var(--ink);
+    font-family: var(--body); line-height:1.6; -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3{ font-family: var(--display); font-weight:700; margin:0; text-wrap: balance; }
+  p{ margin:0; }
+  a{ color: inherit; }
+  ::selection{ background: var(--wine); color: var(--wine-ink); }
+  .wrap{ max-width: 980px; margin:0 auto; padding: 0 24px; }
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ---------- top bar ---------- */
+  header.topbar{
+    position: sticky; top:0; z-index: 40; background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px) saturate(1.1); border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:980px; margin:0 auto; gap:14px; }
+  .wordmark{ font-family: var(--display); font-style:italic; font-weight:700; font-size:1.25rem; text-decoration:none; color:var(--ink); white-space:nowrap; }
+  .wordmark small{ display:block; font-family: var(--body); font-style:normal; font-weight:700; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--wine); }
+  .who{ display:flex; align-items:center; gap:10px; font-size:.86rem; color:var(--ink-soft); }
+  .who img{ width:30px; height:30px; border-radius:50%; border:1px solid var(--line); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+    font-family: var(--body); font-weight:700; font-size:.9rem; padding:11px 20px;
+    border-radius:999px; text-decoration:none; border:1px solid transparent; cursor:pointer;
+    white-space:nowrap; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{ background:var(--wine); color:var(--wine-ink); box-shadow:var(--shadow); }
+  .btn-primary:hover{ background:var(--wine-deep); }
+  .btn-ghost{ background:transparent; color:var(--ink); border-color:var(--line); }
+  .btn-ghost:hover{ background:var(--wine); color:var(--wine-ink); border-color:var(--wine); }
+  .btn-sm{ padding:8px 14px; font-size:.8rem; }
+  .btn[disabled]{ opacity:.55; cursor:default; pointer-events:none; }
+
+  /* ---------- centered states (loading / signed out / pending) ---------- */
+  .center-screen{ min-height: 86vh; display:flex; align-items:center; justify-content:center; padding: 40px 24px; }
+  .center-card{ max-width: 440px; text-align:center; }
+  .center-card .eyebrow{
+    display:inline-flex; align-items:center; gap:.5em; font-size:.72rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--wine); margin-bottom:14px;
+  }
+  .center-card .eyebrow::before{ content:""; width:20px; height:1px; background:var(--wine); }
+  .center-card h1{ font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.4rem); }
+  .center-card p.lede{ margin-top:14px; color:var(--ink-soft); font-size:1rem; }
+  .center-card .actions{ margin-top:28px; display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .spinner{
+    width:28px; height:28px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--wine);
+    animation: spin 0.9s linear infinite; margin: 0 auto 18px;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .google-btn{
+    display:inline-flex; align-items:center; gap:10px; background:var(--paper-raised); color:var(--ink);
+    border:1px solid var(--line); border-radius:999px; padding:12px 22px; font-weight:700; font-size:.92rem;
+    cursor:pointer; box-shadow: var(--shadow);
+  }
+  .google-btn:hover{ border-color: var(--wine); }
+  .google-btn svg{ width:18px; height:18px; }
+
+  .pending-pill{
+    display:inline-flex; align-items:center; gap:.5em; font-size:.78rem; font-weight:700;
+    color:var(--pending); background:var(--pending-bg); border:1px dashed var(--pending);
+    padding:7px 14px; border-radius:999px;
+  }
+
+  /* ---------- main (videos) view ---------- */
+  .main-head{ padding: 44px 0 10px; }
+  .main-head .eyebrow{
+    display:inline-flex; align-items:center; gap:.5em; font-size:.72rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--wine);
+  }
+  .main-head .eyebrow::before{ content:""; width:20px; height:1px; background:var(--wine); }
+  .main-head h1{ margin-top:10px; font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem); }
+
+  .progress-card{
+    margin-top:26px; background:var(--paper-raised); border:1px solid var(--card-border);
+    border-radius:18px; padding:20px 24px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .progress-card .progress-text{ font-weight:700; font-size:.92rem; white-space:nowrap; }
+  .progress-track{ flex:1; min-width:140px; height:8px; border-radius:999px; background:var(--clay-soft); overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--wine); border-radius:999px; transition: width .4s ease; }
+
+  .section-nav{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .section-nav a{
+    font-size:.82rem; font-weight:700; text-decoration:none; color:var(--ink-soft);
+    border:1px solid var(--line); padding:7px 14px; border-radius:999px;
+  }
+  .section-nav a:hover{ color:var(--ink); border-color:var(--wine); }
+
+  .program-section{ padding: 50px 0 6px; scroll-margin-top: 90px; }
+  .program-section .section-label{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .program-section h2{ font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); }
+  .program-section .count{ font-size:.82rem; color:var(--ink-soft); font-weight:700; }
+  .program-section .blurb{ margin-top:8px; color:var(--ink-soft); font-size:.95rem; max-width:58ch; }
+
+  .video-list{ display:flex; flex-direction:column; gap:14px; margin-top:22px; }
+  details.video-card{
+    background:var(--paper-raised); border:1px solid var(--card-border); border-radius:16px;
+    box-shadow: var(--shadow); overflow:hidden;
+  }
+  details.video-card[open]{ border-color: var(--wine); }
+  details.video-card summary{
+    list-style:none; cursor:pointer; padding:18px 20px; display:flex; align-items:center; gap:14px;
+  }
+  details.video-card summary::-webkit-details-marker{ display:none; }
+  .vc-check{
+    flex-shrink:0; width:26px; height:26px; border-radius:50%; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:800;
+    color: transparent; background: transparent; cursor:pointer;
+  }
+  .vc-check.done{ background: var(--good); border-color: var(--good); color:#fff; }
+  .vc-title{ flex:1; min-width:0; }
+  .vc-title .t{ font-weight:700; font-size:1rem; }
+  .vc-title .m{ margin-top:3px; font-size:.78rem; color:var(--ink-soft); display:flex; gap:10px; flex-wrap:wrap; }
+  .vc-title .m span{ display:inline-flex; align-items:center; gap:5px; }
+  .vc-chevron{ flex-shrink:0; width:20px; height:20px; stroke:var(--ink-soft); transition: transform .2s ease; }
+  details.video-card[open] .vc-chevron{ transform: rotate(180deg); }
+
+  .vc-body{ padding: 0 20px 22px; }
+  .vc-player{ position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000; }
+  .vc-player iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .vc-desc{ margin-top:18px; color:var(--ink-soft); font-size:.95rem; }
+  .vc-meta-grid{ margin-top:18px; display:grid; grid-template-columns: 1fr; gap:16px; }
+  @media (min-width: 560px){ .vc-meta-grid{ grid-template-columns: 1fr 1fr; } }
+  .vc-meta-grid h4{ font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--wine); margin-bottom:8px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ font-size:.78rem; font-weight:700; color:var(--ink-soft); border:1px solid var(--card-border); padding:5px 11px; border-radius:999px; }
+  .coach-note{ font-size:.9rem; color:var(--ink-soft); font-style:italic; border-left:3px solid var(--clay); padding-left:12px; }
+  .vc-actions{ margin-top:20px; display:flex; flex-wrap:wrap; gap:10px; }
+
+  /* ---------- coach section ---------- */
+  .coach-grid{ display:grid; grid-template-columns:1fr; gap:18px; margin-top:22px; }
+  @media (min-width: 720px){ .coach-grid{ grid-template-columns: repeat(3,1fr); } }
+  .coach-card{
+    background:var(--paper-raised); border:1px solid var(--card-border); border-radius:18px;
+    padding:24px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
+  }
+  .coach-card h3{ font-size:1.05rem; }
+  .coach-card p{ color:var(--ink-soft); font-size:.9rem; flex:1; }
+  .coach-card .status-good{ font-size:.78rem; font-weight:700; color:var(--good); background:var(--good-bg); padding:6px 12px; border-radius:999px; align-self:flex-start; }
+
+  .checkin-table{ margin-top:14px; width:100%; border-collapse:collapse; font-size:.86rem; }
+  .checkin-table th, .checkin-table td{ padding:9px 6px; text-align:center; border-bottom:1px solid var(--line); }
+  .checkin-table th:first-child, .checkin-table td:first-child{ text-align:left; }
+  .checkin-table thead th{ font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); }
+  .checkin-table td.yes{ color:var(--good); font-weight:800; }
+  .checkin-table td.no{ color:var(--ink-soft); opacity:.4; }
+
+  footer.page-footer{ border-top:1px solid var(--line); padding:30px 0 60px; margin-top:40px; }
+  .footer-inner{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:.82rem; color:var(--ink-soft); }
+  .footer-inner a{ text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  /* ---------- modal / dialog ---------- */
+  dialog.sheet{
+    border:none; border-radius:20px; padding:0; max-width:560px; width: calc(100% - 48px);
+    background:var(--paper-raised); color:var(--ink); box-shadow: 0 30px 70px -20px rgba(0,0,0,.5);
+  }
+  dialog.sheet::backdrop{ background: rgba(20,12,16,.55); backdrop-filter: blur(2px); }
+  .sheet-inner{ padding: 28px 26px 26px; max-height: 82vh; overflow-y:auto; }
+  .sheet-inner h2{ font-size:1.4rem; }
+  .sheet-inner .close-x{
+    position:absolute; top:16px; right:18px; background:none; border:none; cursor:pointer;
+    font-size:1.3rem; color:var(--ink-soft); line-height:1;
+  }
+  dialog.sheet{ position:relative; }
+
+  .field{ margin-top:18px; }
+  .field label.field-label{ display:block; font-size:.82rem; font-weight:700; margin-bottom:8px; }
+  .field input[type="text"], .field textarea{
+    width:100%; font-family:var(--body); font-size:.95rem; padding:11px 13px; border-radius:10px;
+    border:1px solid var(--line); background:var(--paper); color:var(--ink); resize: vertical;
+  }
+  .check-list{ display:flex; flex-direction:column; gap:9px; }
+  .check-list label, .radio-row label{
+    display:flex; align-items:center; gap:10px; font-size:.9rem; cursor:pointer;
+  }
+  .radio-row{ display:flex; flex-wrap:wrap; gap:14px; }
+  .form-actions{ margin-top:24px; display:flex; justify-content:flex-end; gap:10px; }
+  .terms-body{ font-size:.9rem; color:var(--ink-soft); display:flex; flex-direction:column; gap:12px; }
+
+  @media (prefers-reduced-motion: reduce){ .progress-fill{ transition:none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html">BondStretch<small>Members</small></a>
+    <div id="whoBox" class="who" style="display:none;">
+      <img id="whoAvatar" src="" alt="">
+      <span id="whoEmail"></span>
+      <button class="btn btn-ghost btn-sm" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ LOADING ============ -->
+<section class="view active center-screen" id="loading-view">
+  <div class="center-card">
+    <div class="spinner"></div>
+    <p class="lede">Loading your program…</p>
+  </div>
+</section>
+
+<!-- ============ SIGNED OUT ============ -->
+<section class="view center-screen" id="signedout-view">
+  <div class="center-card">
+    <p class="eyebrow">Members Area</p>
+    <h1>Your program is waiting.</h1>
+    <p class="lede">Sign in with the Google account you used to sign up, and you'll get access to your stretching program, your coach, and your progress.</p>
+    <div class="actions">
+      <button class="google-btn" id="googleSignInBtn" type="button">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4c-7.4 0-13.8 4.1-17.1 10.1z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.4c-2 1.5-4.7 2.5-7.7 2.5-5.2 0-9.6-3.3-11.2-8l-6.6 5C9.5 39.9 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.6 5.4C41.9 35.9 44 30.6 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        Sign in with Google
+      </button>
+      <p class="lede" style="font-size:.85rem;">Having trouble signing in? <a href="#" id="signedoutHelpLink" style="color:var(--wine); font-weight:700; text-decoration:underline;">Message Iryna on WhatsApp</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PENDING (signed in, not on allow-list yet) ============ -->
+<section class="view center-screen" id="pending-view">
+  <div class="center-card">
+    <p class="eyebrow">Almost there</p>
+    <h1>We don't see an active plan yet.</h1>
+    <p class="lede">You're signed in as <strong id="pendingEmail"></strong>, but this email isn't linked to a program yet. If you've already purchased access, message Iryna and she'll get you set up — usually within a day.</p>
+    <div class="actions">
+      <a class="btn btn-primary" id="pendingContactLink" href="#" target="_blank" rel="noopener">Message Iryna on WhatsApp</a>
+      <button class="btn btn-ghost btn-sm" id="pendingSignOutBtn" type="button">Sign out</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAIN (videos + coach) ============ -->
+<section class="view" id="main-view">
+  <div class="wrap">
+    <div class="main-head">
+      <p class="eyebrow">Your Program</p>
+      <h1>Welcome back<span id="firstNameSpan"></span>.</h1>
+    </div>
+
+    <div class="progress-card">
+      <span class="progress-text" id="progressText">0 of 0 sessions completed</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <nav class="section-nav" id="sectionNav"></nav>
+
+    <div id="sectionsContainer"><!-- sections injected by JS --></div>
+
+    <div class="program-section" id="coach">
+      <div class="section-label"><h2>Connect With Your Coach</h2></div>
+      <p class="blurb">Goals, questions, and progress check-ins — all in one place.</p>
+      <div class="coach-grid">
+        <div class="coach-card">
+          <h3>Message Iryna</h3>
+          <p>Questions about a session, how to modify a stretch, or anything else — reach out any time.</p>
+          <a class="btn btn-primary btn-sm" id="coachMessageLink" href="#" target="_blank" rel="noopener">Message on WhatsApp</a>
+        </div>
+        <div class="coach-card">
+          <h3>Your Goal Assessment</h3>
+          <p id="intakeStatusText">Tell Iryna about your goals, experience and any limitations so she can guide your check-ins.</p>
+          <span class="status-good" id="intakeDoneBadge" style="display:none;">✓ Submitted</span>
+          <button class="btn btn-ghost btn-sm" id="openIntakeBtn" type="button">Start assessment</button>
+        </div>
+        <div class="coach-card">
+          <h3>Check-In Schedule</h3>
+          <p id="planNote">Based on your plan.</p>
+          <table class="checkin-table" id="checkinTable">
+            <thead><tr><th>Check-in</th><th colspan="3">Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <div class="wrap footer-inner">
+      <span>BondStretch © <span id="year"></span></span>
+      <a id="termsLink">Safety &amp; Terms of Use</a>
+    </div>
+  </footer>
+</section>
+
+<!-- ============ Goal assessment dialog ============ -->
+<dialog class="sheet" id="intakeDialog">
+  <div class="sheet-inner">
+    <button class="close-x" type="button" data-close-dialog>✕</button>
+    <p style="display:inline-flex; align-items:center; gap:.5em; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--wine);">Let's begin</p>
+    <h2 style="margin-top:8px;">Your movement journey</h2>
+    <p style="margin-top:8px; color:var(--ink-soft); font-size:.92rem;">A few quick questions so Iryna can tailor your check-ins and recommendations.</p>
+    <form id="intakeForm">
+      <div class="field">
+        <label class="field-label" for="intakeName">Your name</label>
+        <input type="text" id="intakeName" required>
+      </div>
+      <div class="field">
+        <label class="field-label">Main goals (choose all that apply)</label>
+        <div class="check-list" id="intakeGoals">
+          <label><input type="checkbox" value="Improve overall flexibility"> Improve overall flexibility</label>
+          <label><input type="checkbox" value="Increase mobility"> Increase mobility</label>
+          <label><input type="checkbox" value="Improve posture"> Improve posture</label>
+          <label><input type="checkbox" value="Reduce muscular stiffness"> Reduce muscular stiffness</label>
+          <label><input type="checkbox" value="Improve my splits"> Improve my splits</label>
+          <label><input type="checkbox" value="Develop strength and body control"> Develop strength and body control</label>
+          <label><input type="checkbox" value="Build a consistent stretching routine"> Build a consistent stretching routine</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Current experience</label>
+        <div class="radio-row" id="intakeExperience">
+          <label><input type="radio" name="experience" value="Beginner"> Beginner</label>
+          <label><input type="radio" name="experience" value="Intermediate"> Intermediate</label>
+          <label><input type="radio" name="experience" value="Advanced"> Advanced</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Practice frequency</label>
+        <div class="radio-row" id="intakeFrequency">
+          <label><input type="radio" name="frequency" value="1-2x per week"> 1–2x / week</label>
+          <label><input type="radio" name="frequency" value="3-4x per week"> 3–4x / week</label>
+          <label><input type="radio" name="frequency" value="5+ per week"> 5+ / week</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="intakeInjuries">Injuries, limitations or concerns</label>
+        <textarea id="intakeInjuries" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="intakeGoal">What's your goal by the end of this program?</label>
+        <textarea id="intakeGoal" rows="2"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="intakeSubmitBtn">Submit to Iryna</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ Terms dialog ============ -->
+<dialog class="sheet" id="termsDialog">
+  <div class="sheet-inner">
+    <button class="close-x" type="button" data-close-dialog>✕</button>
+    <h2>Safety &amp; Terms of Use</h2>
+    <div class="terms-body" style="margin-top:14px;">
+      <p>These videos are for your personal use only — please don't share your login or download/redistribute the content.</p>
+      <p>If you have an injury, are pregnant, or have a medical condition, check with your doctor before starting this program.</p>
+      <p>Stop immediately if you feel sharp pain, dizziness, or anything beyond normal stretch tension. Work within a comfortable range and progress gradually.</p>
+      <p>Make sure you have enough space and a non-slip surface before each session, and use equipment (mat, blocks) as suggested.</p>
+      <p>Questions about a session or how to modify it for your body? Message Iryna any time — that's what the check-ins are for.</p>
+    </div>
+  </div>
+</dialog>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, collection, getDocs
+  } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+  // ---------------------------------------------------------------
+  // 1) Paste your Firebase project config here (Firebase Console →
+  //    Project settings → General → Your apps → SDK setup and config)
+  // ---------------------------------------------------------------
+  const firebaseConfig = {
+    apiKey: "REPLACE_ME",
+    authDomain: "REPLACE_ME.firebaseapp.com",
+    projectId: "REPLACE_ME",
+    storageBucket: "REPLACE_ME.appspot.com",
+    messagingSenderId: "REPLACE_ME",
+    appId: "REPLACE_ME"
+  };
+
+  const WHATSAPP_NUMBER = "16465464980"; // digits only, no + or spaces
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // Section order + labels. A section only renders if it has videos.
+  const SECTIONS = [
+    { id: "start-here", label: "Start Here", blurb: "Watch these first — a quick welcome and how the program works." },
+    { id: "morning",    label: "Morning Stretch", blurb: "Energizing sessions to start your day." },
+    { id: "evening",    label: "Evening Stretch", blurb: "Gentle, relaxing sessions to wind down." },
+    { id: "full-body",  label: "Full Body Stretching", blurb: "Full guided sessions for strength, mobility and flexibility." },
+    { id: "bonus",      label: "Bonus Sessions", blurb: "Shorter extra sessions for recovery and quick practice." }
+  ];
+
+  const views = {
+    loading:   document.getElementById("loading-view"),
+    signedout: document.getElementById("signedout-view"),
+    pending:   document.getElementById("pending-view"),
+    main:      document.getElementById("main-view")
+  };
+  function showView(name){
+    Object.values(views).forEach(v => v.classList.remove("active"));
+    views[name].classList.add("active");
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function waMessage(text){
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+  document.getElementById("signedoutHelpLink").href = waMessage("Hi Iryna! I'm having trouble signing in to the members page — could you help?");
+
+  document.getElementById("googleSignInBtn").addEventListener("click", () => {
+    signInWithPopup(auth, provider).catch(err => {
+      alert("Sign-in didn't go through. Please try again. (" + err.code + ")");
+    });
+  });
+  document.getElementById("signOutBtn").addEventListener("click", () => signOut(auth));
+  document.getElementById("pendingSignOutBtn").addEventListener("click", () => signOut(auth));
+
+  // Vimeo embed URL. `vimeoHash` is the "h=" parameter Vimeo's own embed
+  // code shows for a Private video (not needed for an Unlisted video).
+  // The extra params match what Vimeo's own embed code suggests: a clean
+  // player with no title/byline/portrait overlay.
+  function vimeoEmbedUrl(id, hash){
+    const params = new URLSearchParams({ title: "0", byline: "0", portrait: "0", autopause: "0" });
+    if (hash) params.set("h", hash);
+    return `https://player.vimeo.com/video/${encodeURIComponent(id)}?${params.toString()}`;
+  }
+
+  let currentEmail = null;
+  let completions = {}; // { [videoId]: true }
+  let videosByIdCache = {};
+
+  function buildVideoCard(v){
+    const card = document.createElement("details");
+    card.className = "video-card";
+
+    const summary = document.createElement("summary");
+
+    const check = document.createElement("span");
+    check.className = "vc-check";
+    check.setAttribute("role", "checkbox");
+    check.setAttribute("aria-label", "Mark as completed");
+    if (completions[v.id]) { check.classList.add("done"); check.textContent = "✓"; }
+    check.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCompletion(v.id, check);
+    });
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "vc-title";
+    const t = document.createElement("div");
+    t.className = "t";
+    t.textContent = v.title || "Untitled session";
+    const m = document.createElement("div");
+    m.className = "m";
+    const level = document.createElement("span");
+    level.textContent = v.level || "All levels";
+    m.appendChild(level);
+    if (v.duration) {
+      const d = document.createElement("span");
+      d.textContent = v.duration;
+      m.appendChild(d);
+    }
+    titleWrap.appendChild(t);
+    titleWrap.appendChild(m);
+
+    const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chevron.setAttribute("class", "vc-chevron");
+    chevron.setAttribute("viewBox", "0 0 24 24");
+    chevron.setAttribute("fill", "none");
+    chevron.innerHTML = '<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+
+    summary.appendChild(check);
+    summary.appendChild(titleWrap);
+    summary.appendChild(chevron);
+
+    const body = document.createElement("div");
+    body.className = "vc-body";
+
+    const player = document.createElement("div");
+    player.className = "vc-player";
+    body.appendChild(player);
+
+    if (v.description) {
+      const desc = document.createElement("p");
+      desc.className = "vc-desc";
+      desc.textContent = v.description;
+      body.appendChild(desc);
+    }
+
+    const metaGrid = document.createElement("div");
+    metaGrid.className = "vc-meta-grid";
+    if (Array.isArray(v.equipment) && v.equipment.length) {
+      const eqBlock = document.createElement("div");
+      const h4 = document.createElement("h4");
+      h4.textContent = "Equipment needed";
+      const chipRow = document.createElement("div");
+      chipRow.className = "chip-row";
+      v.equipment.forEach(eq => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = eq;
+        chipRow.appendChild(chip);
+      });
+      eqBlock.appendChild(h4);
+      eqBlock.appendChild(chipRow);
+      metaGrid.appendChild(eqBlock);
+    }
+    if (v.coachNotes) {
+      const noteBlock = document.createElement("div");
+      const h4 = document.createElement("h4");
+      h4.textContent = "Coach's notes";
+      const note = document.createElement("p");
+      note.className = "coach-note";
+      note.textContent = v.coachNotes;
+      noteBlock.appendChild(h4);
+      noteBlock.appendChild(note);
+      metaGrid.appendChild(noteBlock);
+    }
+    if (metaGrid.children.length) body.appendChild(metaGrid);
+
+    const actions = document.createElement("div");
+    actions.className = "vc-actions";
+    const askLink = document.createElement("a");
+    askLink.className = "btn btn-ghost btn-sm";
+    askLink.target = "_blank";
+    askLink.rel = "noopener";
+    askLink.href = waMessage(`Hi Iryna! I have a question about "${v.title || "a session"}".`);
+    askLink.textContent = "Ask your coach";
+    actions.appendChild(askLink);
+    body.appendChild(actions);
+
+    card.appendChild(summary);
+    card.appendChild(body);
+
+    // Lazy-load the Vimeo iframe only once the card is first opened.
+    card.addEventListener("toggle", () => {
+      if (card.open && !player.dataset.loaded) {
+        const iframe = document.createElement("iframe");
+        iframe.src = vimeoEmbedUrl(v.vimeoId, v.vimeoHash);
+        iframe.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share");
+        iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+        iframe.setAttribute("title", v.title || "Session video");
+        player.appendChild(iframe);
+        player.dataset.loaded = "1";
+      }
+    });
+
+    return card;
+  }
+
+  async function toggleCompletion(videoId, checkEl){
+    const willBeDone = !completions[videoId];
+    completions[videoId] = willBeDone;
+    checkEl.classList.toggle("done", willBeDone);
+    checkEl.textContent = willBeDone ? "✓" : "";
+    updateProgress();
+    try {
+      await setDoc(doc(db, "completions", currentEmail), completions, { merge: true });
+    } catch (err) {
+      // Revert on failure so the UI doesn't lie about saved state.
+      completions[videoId] = !willBeDone;
+      checkEl.classList.toggle("done", !willBeDone);
+      checkEl.textContent = !willBeDone ? "✓" : "";
+      updateProgress();
+    }
+  }
+
+  function updateProgress(){
+    const total = Object.keys(videosByIdCache).length;
+    const done = Object.keys(videosByIdCache).filter(id => completions[id]).length;
+    document.getElementById("progressText").textContent = `${done} of ${total} sessions completed`;
+    document.getElementById("progressFill").style.width = total ? `${Math.round((done/total)*100)}%` : "0%";
+  }
+
+  function renderCheckinTable(plan){
+    const normalized = (plan || "").toString().trim();
+    const planMonths = normalized === "6-month" ? 6 : normalized === "3-month" ? 3 : normalized === "1-month" ? 1 : 0;
+    const tbody = document.querySelector("#checkinTable tbody");
+    const planRows = [
+      { label: "1-month check-in", min: 1 },
+      { label: "3-month check-in", min: 3 },
+      { label: "6-month check-in", min: 6 }
+    ];
+    tbody.innerHTML = "";
+    planRows.forEach(pr => {
+      const tr = document.createElement("tr");
+      const tdLabel = document.createElement("td");
+      tdLabel.textContent = pr.label;
+      tr.appendChild(tdLabel);
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.style.textAlign = "right";
+      if (planMonths === 0) {
+        td.className = "no";
+        td.textContent = "—";
+      } else if (planMonths >= pr.min) {
+        td.className = "yes";
+        td.textContent = "✓ included";
+      } else {
+        td.className = "no";
+        td.textContent = "not on your plan";
+      }
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    const planNote = document.getElementById("planNote");
+    planNote.textContent = planMonths === 0
+      ? "Iryna will confirm your check-in schedule based on your plan."
+      : `Your plan: ${planMonths}-month access.`;
+  }
+
+  async function loadVideosAndCoachInfo(allowedData){
+    const sectionsContainer = document.getElementById("sectionsContainer");
+    const sectionNav = document.getElementById("sectionNav");
+    sectionsContainer.innerHTML = "";
+    sectionNav.innerHTML = "";
+
+    // Completions doc (own, per security rules).
+    try {
+      const compSnap = await getDoc(doc(db, "completions", currentEmail));
+      completions = compSnap.exists() ? compSnap.data() : {};
+    } catch (err) {
+      completions = {};
+    }
+
+    // All videos — grouped client-side by section to avoid composite indexes.
+    const videosSnap = await getDocs(collection(db, "videos"));
+    const bySection = {};
+    videosByIdCache = {};
+    videosSnap.forEach(d => {
+      const v = { id: d.id, ...d.data() };
+      videosByIdCache[v.id] = v;
+      const sec = v.section || "full-body";
+      if (!bySection[sec]) bySection[sec] = [];
+      bySection[sec].push(v);
+    });
+    Object.values(bySection).forEach(arr => arr.sort((a, b) => (a.order || 0) - (b.order || 0)));
+
+    SECTIONS.forEach(sec => {
+      const list = bySection[sec.id];
+      if (!list || !list.length) return;
+
+      const navLink = document.createElement("a");
+      navLink.href = `#${sec.id}`;
+      navLink.textContent = sec.label;
+      sectionNav.appendChild(navLink);
+
+      const section = document.createElement("div");
+      section.className = "program-section";
+      section.id = sec.id;
+      section.innerHTML = `
+        <div class="section-label"><h2>${sec.label}</h2><span class="count">${list.length} session${list.length > 1 ? "s" : ""}</span></div>
+        <p class="blurb">${sec.blurb}</p>
+      `;
+      const videoList = document.createElement("div");
+      videoList.className = "video-list";
+      list.forEach(v => videoList.appendChild(buildVideoCard(v)));
+      section.appendChild(videoList);
+      sectionsContainer.appendChild(section);
+    });
+
+    const coachNav = document.createElement("a");
+    coachNav.href = "#coach";
+    coachNav.textContent = "Coach";
+    sectionNav.appendChild(coachNav);
+
+    updateProgress();
+    renderCheckinTable(allowedData && allowedData.plan);
+
+    document.getElementById("coachMessageLink").href = waMessage(`Hi Iryna! Quick question about my program (${currentEmail}).`);
+
+    // Intake status
+    try {
+      const intakeSnap = await getDoc(doc(db, "intakes", currentEmail));
+      if (intakeSnap.exists()) {
+        document.getElementById("intakeDoneBadge").style.display = "inline-flex";
+        document.getElementById("intakeStatusText").textContent = "Thanks — Iryna has your goals and will tailor your check-ins.";
+        document.getElementById("openIntakeBtn").textContent = "Update assessment";
+      }
+    } catch (err) { /* non-fatal */ }
+  }
+
+  // ---------------- Intake dialog ----------------
+  const intakeDialog = document.getElementById("intakeDialog");
+  const termsDialog = document.getElementById("termsDialog");
+  document.getElementById("openIntakeBtn").addEventListener("click", () => intakeDialog.showModal());
+  document.getElementById("termsLink").addEventListener("click", () => termsDialog.showModal());
+  document.querySelectorAll("[data-close-dialog]").forEach(btn => {
+    btn.addEventListener("click", () => btn.closest("dialog").close());
+  });
+
+  document.getElementById("intakeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("intakeName").value.trim();
+    const goals = Array.from(document.querySelectorAll("#intakeGoals input:checked")).map(i => i.value);
+    const experience = (document.querySelector("#intakeExperience input:checked") || {}).value || "";
+    const frequency = (document.querySelector("#intakeFrequency input:checked") || {}).value || "";
+    const injuries = document.getElementById("intakeInjuries").value.trim();
+    const goal = document.getElementById("intakeGoal").value.trim();
+
+    const submitBtn = document.getElementById("intakeSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+
+    try {
+      await setDoc(doc(db, "intakes", currentEmail), {
+        name, goals, experience, frequency, injuries, goal,
+        email: currentEmail,
+        submittedAt: new Date().toISOString()
+      });
+      document.getElementById("intakeDoneBadge").style.display = "inline-flex";
+      document.getElementById("intakeStatusText").textContent = "Thanks — Iryna has your goals and will tailor your check-ins.";
+      document.getElementById("openIntakeBtn").textContent = "Update assessment";
+      intakeDialog.close();
+
+      const summary = `[Goal Assessment] Hi Iryna! ${name} (${currentEmail}) just completed their goal assessment.\n` +
+        `Goals: ${goals.join(", ") || "—"}\n` +
+        `Experience: ${experience || "—"}\n` +
+        `Frequency: ${frequency || "—"}\n` +
+        `Notes: ${injuries || "—"}\n` +
+        `End goal: ${goal || "—"}`;
+      window.open(waMessage(summary), "_blank", "noopener");
+    } catch (err) {
+      alert("Something went wrong submitting this — please try again, or message Iryna directly.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit to Iryna";
+    }
+  });
+
+  // ---------------- Auth state ----------------
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      showView("signedout");
+      return;
+    }
+    showView("loading");
+    currentEmail = (user.email || "").toLowerCase();
+
+    document.getElementById("whoBox").style.display = "flex";
+    document.getElementById("whoAvatar").src = user.photoURL || "";
+    document.getElementById("whoEmail").textContent = user.email || "";
+    const firstName = (user.displayName || "").split(" ")[0];
+    document.getElementById("firstNameSpan").textContent = firstName ? `, ${firstName}` : "";
+    document.getElementById("pendingEmail").textContent = user.email || "";
+    document.getElementById("pendingContactLink").href = waMessage(
+      `Hi Iryna! I just signed in to the members page with ${user.email} — could you add me to the list?`
+    );
+
+    try {
+      const allowedSnap = await getDoc(doc(db, "allowedEmails", currentEmail));
+      if (!allowedSnap.exists()) {
+        showView("pending");
+        return;
+      }
+      await loadVideosAndCoachInfo(allowedSnap.data());
+      showView("main");
+    } catch (err) {
+      console.error(err);
+      showView("pending");
+    }
+  });
+</script>
+</body>
+</html>
